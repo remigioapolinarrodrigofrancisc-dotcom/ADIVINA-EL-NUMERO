@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego: Adivina el Número</title>
+    <style>
+        /* Estilos generales */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        /* Contenedor principal */
+        .container {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        h1 {
+            color: #4a148c;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        /* Input y Botones */
+        input[type="number"] {
+            width: 80%;
+            padding: 12px;
+            margin: 20px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: #764ba2;
+        }
+
+        button {
+            background-color: #764ba2;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 5px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        button:hover {
+            background-color: #5a3782;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background-color: #f44336;
+            display: none; /* Se muestra solo al ganar */
+        }
+
+        .btn-reset:hover {
+            background-color: #d32f2f;
+        }
+
+        /* Mensajes de feedback */
+        #message {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            min-height: 1.5rem;
+        }
+
+        .success { color: #2e7d32; }
+        .error { color: #c62828; }
+        .info { color: #1565c0; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>¿Podrás adivinarlo?</h1>
+    <p>He pensado un número entre <b>1 y 100</b>. ¡Intenta adivinarlo!</p>
+
+    <input type="number" id="userGuess" placeholder="Escribe aquí..." min="1" max="100">
+    
+    <div id="controls">
+        <button onclick="checkGuess()">Comprobar</button>
+        <button id="resetBtn" class="btn-reset" onclick="initGame()">Jugar de nuevo</button>
+    </div>
+
+    <div id="message"></div>
+</div>
+
+<script>
+    let secretNumber;
+    let attempts = 0;
+
+    // Función para inicializar o reiniciar el juego
+    function initGame() {
+        secretNumber = Math.floor(Math.random() * 100) + 1;
+        attempts = 0;
+        document.getElementById('userGuess').value = '';
+        document.getElementById('userGuess').disabled = false;
+        document.getElementById('message').innerText = '';
+        document.getElementById('message').className = '';
+        document.getElementById('resetBtn').style.display = 'none';
+        console.log("Número secreto (para pruebas): " + secretNumber); // Trampa para el desarrollador
+    }
+
+    // Función para comprobar el número
+    function checkGuess() {
+        const userEntry = document.getElementById('userGuess');
+        const guess = parseInt(userEntry.value);
+        const messageDisplay = document.getElementById('message');
+
+        if (isNaN(guess) || guess < 1 || guess > 100) {
+            messageDisplay.innerText = "Por favor, introduce un número válido entre 1 y 100.";
+            messageDisplay.className = "error";
+            return;
+        }
+
+        attempts++;
+
+        if (guess === secretNumber) {
+            messageDisplay.innerText = `¡ADIVINASTE! Lo lograste en ${attempts} intentos.`;
+            messageDisplay.className = "success";
+            userEntry.disabled = true;
+            document.getElementById('resetBtn').style.display = 'inline-block';
+        } else if (guess < secretNumber) {
+            messageDisplay.innerText = "El número es mayor ↑";
+            messageDisplay.className = "info";
+        } else {
+            messageDisplay.innerText = "El número es menor ↓";
+            messageDisplay.className = "info";
+        }
+
+        userEntry.value = '';
+        userEntry.focus();
+    }
+
+    // Permitir presionar "Enter" para comprobar
+    document.getElementById('userGuess').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            checkGuess();
+        }
+    });
+
+    // Iniciar el juego al cargar la página
+    initGame();
+</script>
+
+</body>
+</html>
